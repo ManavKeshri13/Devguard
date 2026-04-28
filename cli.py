@@ -38,7 +38,7 @@ from ai_engine.recommender import generate_recommendations, format_recommendatio
 from fixer.auto_fix import run_fixes
 from projects.project_manager import (
     list_projects, add_project, remove_project,
-    get_project_rules, init_project_config,
+    get_project_rules, init_project_config, export_snapshot,
 )
 
 # ANSI colours
@@ -221,6 +221,39 @@ def cmd_add_project(args):
         sys.exit(1)
 
 
+def cmd_export(args):
+    path = getattr(args, "project", None) or os.getcwd()
+    name = getattr(args, "name", "") or ""
+    description = getattr(args, "description", "") or ""
+    overwrite = getattr(args, "overwrite", False)
+
+    print(f"\n{_CYAN}{_BOLD}Scanning your system...{_RESET}\n")
+    scan = run_scan()
+
+    for k, v in scan.items():
+        if k in ("python", "node", "npm", "git"):
+            icon = "[OK]" if v else "[NOT FOUND]"
+            print(f"  {_GREEN if v else _YELLOW}{icon}{_RESET}  {k:<10} {v or 'not detected'}")
+
+    print()
+    try:
+        created = export_snapshot(
+            scan_result=scan,
+            folder_path=path,
+            project_name=name,
+            project_description=description,
+            overwrite=overwrite,
+        )
+        print(f"{_GREEN}Snapshot exported to:{_RESET}")
+        print(f"  {created}")
+        print(f"\n{_DIM}Share this devguard.json with your team.")
+        print(f"They run: python cli.py fix --project \"{path}\"{_RESET}\n")
+    except FileExistsError as exc:
+        print(f"{_YELLOW}{exc}{_RESET}")
+        print(f"{_DIM}Use --overwrite to replace it.{_RESET}\n")
+        sys.exit(1)
+
+
 def cmd_init(args):
     path = args.path or os.getcwd()
     try:
@@ -269,6 +302,27 @@ def main():
     add_p = sub.add_parser("add-project", help="Register a project by folder path")
     add_p.add_argument("path", help="Path to the project folder")
 
+    export_p = sub.add_parser(
+        "export",
+        help="Snapshot this machine's environment into a devguard.json",
+    )
+    export_p.add_argument(
+        "--project", "-p", metavar="PATH", default=None,
+        help="Target project folder (default: current directory)",
+    )
+    export_p.add_argument(
+        "--name", "-n", metavar="NAME", default="",
+        help="Project name to embed in devguard.json",
+    )
+    export_p.add_argument(
+        "--description", "-d", metavar="DESC", default="",
+        help="Short description to embed in devguard.json",
+    )
+    export_p.add_argument(
+        "--overwrite", action="store_true",
+        help="Overwrite an existing devguard.json",
+    )
+
     init_p = sub.add_parser("init", help="Create a starter devguard.json in a folder")
     init_p.add_argument("path", nargs="?", default=None,
                         help="Folder path (default: current directory)")
@@ -284,6 +338,7 @@ def main():
         "projects":    cmd_projects,
         "add-project": cmd_add_project,
         "init":        cmd_init,
+        "export":      cmd_export,
     }
     handlers[args.command](args)
 

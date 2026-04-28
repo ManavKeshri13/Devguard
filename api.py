@@ -42,6 +42,7 @@ from projects.project_manager import (
     get_project,
     get_project_rules,
     init_project_config,
+    export_snapshot,
 )
 
 
@@ -202,6 +203,41 @@ def create_app() -> Flask:
         try:
             created = init_project_config(path)
             return jsonify({"success": True, "file": created})
+        except FileExistsError as exc:
+            return jsonify({"success": False, "error": str(exc)}), 409
+        except Exception as exc:
+            return jsonify({"success": False, "error": str(exc)}), 500
+
+    # ------------------------------------------------------------------ #
+    # Export — POST /api/export                                            #
+    # Body: { "path": "...", "name": "...", "description": "...",         #
+    #         "overwrite": false }                                         #
+    # ------------------------------------------------------------------ #
+
+    @app.route("/api/export", methods=["POST"])
+    def api_export():
+        body = request.get_json(silent=True) or {}
+        path = body.get("path", "").strip()
+        if not path:
+            return jsonify({"success": False, "error": "Missing 'path' in request body."}), 400
+        try:
+            scan = run_scan()
+            created = export_snapshot(
+                scan_result=scan,
+                folder_path=path,
+                project_name=body.get("name", ""),
+                project_description=body.get("description", ""),
+                overwrite=body.get("overwrite", False),
+            )
+            return jsonify({
+                "success": True,
+                "file": created,
+                "scan": scan,
+                "message": (
+                    f"Snapshot written to {created}. "
+                    "Share devguard.json with your team."
+                ),
+            })
         except FileExistsError as exc:
             return jsonify({"success": False, "error": str(exc)}), 409
         except Exception as exc:

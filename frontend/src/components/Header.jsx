@@ -1,7 +1,7 @@
 import React from 'react';
 import './Header.css';
 
-export default function Header({ onScan, scanning, activeProject }) {
+export default function Header({ onScan, scanning, activeProject, onExport }) {
   return (
     <header className="header">
       <div className="header-inner">
@@ -39,6 +39,17 @@ export default function Header({ onScan, scanning, activeProject }) {
             <span className={`live-dot ${scanning ? 'pulsing' : 'idle'}`}/>
             <span className="live-label">{scanning ? 'Scanning…' : 'Ready'}</span>
           </div>
+          {onExport && (
+            <button
+              id="btn-export"
+              className="btn btn-ghost"
+              onClick={onExport}
+              disabled={scanning}
+              title="Export your environment as devguard.json"
+            >
+              📸 Export
+            </button>
+          )}
           <button
             id="btn-scan"
             className="btn btn-primary"

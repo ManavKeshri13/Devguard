@@ -6,6 +6,7 @@ import RecommendationsPanel from './components/RecommendationsPanel.jsx';
 import FixConsole from './components/FixConsole.jsx';
 import SystemInfo from './components/SystemInfo.jsx';
 import ProjectSelector from './components/ProjectSelector.jsx';
+import ExportModal from './components/ExportModal.jsx';
 import {
   fetchRecommend,
   fetchProjectRecommend,
@@ -67,6 +68,7 @@ export default function App() {
   const [consoleOpen,     setConsoleOpen]     = useState(false);
   const [error,           setError]           = useState(null);
   const [lastScanned,     setLastScanned]     = useState(null);
+  const [showExport,      setShowExport]      = useState(false);
 
   // Project state
   const [projects,        setProjects]        = useState([]);
@@ -159,6 +161,7 @@ export default function App() {
         onScan={() => runScan(activeProjectId)}
         scanning={scanning}
         activeProject={activeProject}
+        onExport={scan ? () => setShowExport(true) : null}
       />
 
       <main className="app-main">
@@ -271,6 +274,13 @@ export default function App() {
         visible={consoleOpen}
         onClose={() => setConsoleOpen(false)}
       />
+
+      {showExport && (
+        <ExportModal
+          scan={scan}
+          onClose={() => setShowExport(false)}
+        />
+      )}
 
       <footer className="app-footer">
         <span>DevGuard</span>
