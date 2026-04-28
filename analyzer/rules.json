@@ -1,0 +1,22 @@
+{
+  "python": {
+    "min_version": "3.9.0",
+    "recommended": "3.12.0",
+    "required": true
+  },
+  "node": {
+    "min_version": "18.0.0",
+    "recommended": "20.0.0",
+    "required": false
+  },
+  "npm": {
+    "min_version": "9.0.0",
+    "recommended": "10.0.0",
+    "required": false
+  },
+  "git": {
+    "min_version": "2.30.0",
+    "recommended": "2.43.0",
+    "required": true
+  }
+}

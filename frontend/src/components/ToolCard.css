@@ -1,0 +1,117 @@
+.tool-card {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle corner accent */
+.tool-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle at top right, var(--tool-accent, rgba(59,130,246,0.08)), transparent 70%);
+  pointer-events: none;
+}
+
+.glow-green { --tool-accent: rgba(16,185,129,0.12); }
+.glow-amber { --tool-accent: rgba(245,158,11,0.12); }
+.glow-red   { --tool-accent: rgba(239,68,68,0.12);  }
+
+/* Header */
+.tc-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tc-icon {
+  width: 48px;
+  height: 48px;
+  background: color-mix(in srgb, var(--tool-color) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tool-color) 30%, transparent);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.tc-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tc-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+/* Body rows */
+.tc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tc-key {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.tc-val {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+/* Progress bar */
+.tc-bar-wrap {
+  height: 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.tc-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+
+.bar-ok      { background: linear-gradient(90deg, #059669, #10b981); }
+.bar-danger  { background: linear-gradient(90deg, #dc2626, #ef4444); }
+
+/* Footer */
+.tc-footer {
+  margin-top: auto;
+}
+
+.tc-fix-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 10px;
+}
+
+.tc-all-good {
+  display: block;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--accent-green);
+  font-weight: 600;
+  padding: 8px;
+}
